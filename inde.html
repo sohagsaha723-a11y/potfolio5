@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONLY FRINENDSith Friends</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#1877F2',
+            brandHover: '#166FE5',
+            greenBtn: '#42B72A',
+            greenBtnHover: '#36A420',
+            fbBg: '#F0F2F5',
+            fbDarkBg: '#18191A',
+            fbDarkCard: '#242526',
+            fbDarkHover: '#3A3B3C',
+            fbDarkInput: '#3A3B3C',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-fbBg dark:bg-fbDarkBg text-gray-900 dark:text-gray-100 transition-colors duration-200 font-sans antialiased">
+
+  <!-- ========================================== -->
+  <!-- 1. AUTHENTICATION SCREEN (LOGIN & SIGNUP)  -->
+  <!-- ========================================== -->
+  <div id="authScreen" class="min-h-screen flex flex-col justify-center items-center px-4 py-10 bg-fbBg">
+    <div class="w-full max-w-5xl flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
+      
+      <!-- Left Branding -->
+      <div class="text-center lg:text-left max-w-md">
+        <h1 class="text-5xl sm:text-6xl font-extrabold text-brand tracking-tight mb-4">ONLY FRIENDS
+        <p class="text-xl sm:text-2xl text-gray-800 leading-snug font-normal">
+          ONLY Friends
+        </p>
+      </div>
+
+      <!-- Right Login Card -->
+      <div class="w-full max-w-[400px]">
+        <div class="bg-white p-5 rounded-xl shadow-lg border border-gray-100 space-y-4">
+          <form onsubmit="handleLogin(event)" class="space-y-3.5">
+            <div>
+              <input id="loginEmail" type="text" required placeholder="Email address or phone number" value="joy@bondhubook.com"
+                class="w-full px-4 py-3.5 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand text-base" />
+            </div>
+            <div class="relative">
+              <input id="loginPassword" type="password" required placeholder="Password" value="123456"
+                class="w-full px-4 py-3.5 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand text-base" />
+              <button type="button" onclick="togglePasswordVisibility('loginPassword')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-lg bg-brand hover:bg-brandHover text-white font-bold text-xl transition shadow-sm">
+              Log In
+            </button>
+          </form>
+
+          <div class="text-center">
+            <a href="#" onclick="showToast('Password reset link sent to your email!')" class="text-sm text-brand hover:underline font-medium">Forgotten password?</a>
+          </div>
+
+          <hr class="border-gray-200" />
+
+          <div class="pt-1 text-center">
+            <button onclick="openSignupModal()" class="px-6 py-3 rounded-lg bg-greenBtn hover:bg-greenBtnHover text-white font-bold text-base transition shadow-sm">
+              Create New Account
+            </button>
+          </div>
+        </div>
+        <p class="text-center text-xs text-gray-600 mt-5">
+          <strong>Create a Page</strong> for a celebrity, brand or business.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE ACCOUNT (SIGN UP) MODAL -->
+  <div id="signupModal" class="hidden fixed inset-0 bg-white/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-[440px] rounded-xl shadow-2xl border border-gray-200 overflow-hidden animate-pop my-auto">
+      <div class="px-4 py-3 border-b border-gray-200 flex items-start justify-between">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">Sign Up</h2>
+          <p class="text-sm text-gray-500">It's quick and easy.</p>
+        </div>
+        <button onclick="closeSignupModal()" class="text-gray-500 hover:text-gray-800 text-xl p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSignup(event)" class="p-4 space-y-3 text-gray-900">
+        <!-- Profile Picture Upload in Signup -->
+        <div class="flex items-center gap-3 p-2.5 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+          <img id="signupAvatarPreview" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&auto=format&fit=crop&q=80" class="w-14 h-14 rounded-full object-cover border border-gray-300" />
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-gray-700 mb-1">Upload Your Profile Photo</label>
+            <input type="file" accept="image/*" onchange="previewSignupPhoto(event)" class="text-xs text-gray-500 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-brand/10 file:text-brand hover:file:bg-brand/20 cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="regFirstName" type="text" required placeholder="First name" value="Joy Sarkar" class="px-3 py-2.5 rounded-md bg-gray-50 border border-gray-300 text-sm focus:outline-none focus:border-brand" />
+          <input id="regLastName" type="text" required placeholder="Surname" value="Tusar" class="px-3 py-2.5 rounded-md bg-gray-50 border border-gray-300 text-sm focus:outline-none focus:border-brand" />
+        </div>
+
+        <input id="regEmail" type="email" required placeholder="Mobile number or email address" class="w-full px-3 py-2.5 rounded-md bg-gray-50 border border-gray-300 text-sm focus:outline-none focus:border-brand" />
+        <input id="regPassword" type="password" required placeholder="New password" class="w-full px-3 py-2.5 rounded-md bg-gray-50 border border-gray-300 text-sm focus:outline-none focus:border-brand" />
+
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Date of birth</label>
+          <div class="grid grid-cols-3 gap-2">
+            <select class="px-2 py-2 rounded-md border border-gray-300 text-sm bg-white">
+              <option>15</option><option>1</option><option>10</option><option>25</option>
+            </select>
+            <select class="px-2 py-2 rounded-md border border-gray-300 text-sm bg-white">
+              <option>Aug</option><option>Jan</option><option>May</option><option>Dec</option>
+            </select>
+            <select class="px-2 py-2 rounded-md border border-gray-300 text-sm bg-white">
+              <option>2002</option><option>2000</option><option>2001</option><option>2003</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Gender</label>
+          <div class="grid grid-cols-3 gap-2 text-sm">
+            <label class="flex items-center justify-between px-3 py-2 border border-gray-300 rounded-md cursor-pointer">
+              <span>Female</span><input type="radio" name="gender" value="Female" />
+            </label>
+            <label class="flex items-center justify-between px-3 py-2 border border-gray-300 rounded-md cursor-pointer">
+              <span>Male</span><input type="radio" name="gender" value="Male" checked />
+            </label>
+            <label class="flex items-center justify-between px-3 py-2 border border-gray-300 rounded-md cursor-pointer">
+              <span>Custom</span><input type="radio" name="gender" value="Custom" />
+            </label>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-gray-500 leading-tight">
+          By clicking Sign Up, you agree to our Terms, Privacy Policy and Cookies Policy.
+        </p>
+
+        <div class="text-center pt-2">
+          <button type="submit" class="w-48 py-2.5 rounded-lg bg-greenBtn hover:bg-greenBtnHover text-white font-bold text-base transition shadow">
+            Sign Up
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. MAIN SOCIAL MEDIA APP (AFTER LOGIN)     -->
+  <!-- ========================================== -->
+  <div id="mainApp" class="hidden">
+    <!-- TOP NAVBAR -->
+    <header class="fixed top-0 left-0 right-0 h-14 bg-white dark:bg-fbDarkCard shadow-sm border-b border-gray-200 dark:border-gray-700 z-40 px-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 w-1/4 min-w-[210px]">
+        <a href="#" onclick="switchTab('home')" class="flex items-center gap-2 group">
+          <div class="w-10 h-10 rounded-full bg-brand flex items-center justify-center text-white font-extrabold text-2xl shadow-sm">
+            b
+          </div>
+          <span class="hidden xl:block text-xl font-bold tracking-tight text-brand">BondhuBook</span>
+        </a>
+        <div class="relative flex-1 max-w-[230px]">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+          <input id="searchInput" type="text" placeholder="Search BondhuBook" oninput="handleSearch(this.value)"
+            class="w-full pl-9 pr-4 py-2 rounded-full bg-fbBg dark:bg-fbDarkInput text-sm focus:outline-none focus:ring-2 focus:ring-brand/50" />
+        </div>
+      </div>
+
+      <!-- Center Tabs -->
+      <nav class="hidden md:flex items-center justify-center flex-1 max-w-xl h-full gap-1">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-tab flex-1 h-full flex items-center justify-center border-b-[3px] border-brand text-brand text-xl transition">
+          <i class="fa-solid fa-house"></i>
+        </button>
+        <button onclick="switchTab('friends')" id="nav-friends" class="nav-tab flex-1 h-full flex items-center justify-center border-b-[3px] border-transparent text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-fbDarkHover rounded-lg my-1 text-xl transition relative">
+          <i class="fa-solid fa-user-group"></i>
+          <span id="friendBadge" class="absolute top-2 right-1/4 bg-red-500 text-white text-[10px] font-bold px-1.5 rounded-full">2</span>
+        </button>
+        <button onclick="switchTab('watch')" id="nav-watch" class="nav-tab flex-1 h-full flex items-center justify-center border-b-[3px] border-transparent text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-fbDarkHover rounded-lg my-1 text-xl transition">
+          <i class="fa-solid fa-tv"></i>
+        </button>
+        <button onclick="switchTab('marketplace')" id="nav-marketplace" class="nav-tab flex-1 h-full flex items-center justify-center border-b-[3px] border-transparent text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-fbDarkHover rounded-lg my-1 text-xl transition">
+          <i class="fa-solid fa-store"></i>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center justify-end gap-2 w-1/4">
+        <!-- Change Photo Quick Button -->
+        <label title="Change Your Profile Picture" class="cursor-pointer w-10 h-10 rounded-full bg-gray-200/80 dark:bg-fbDarkInput hover:bg-gray-300 flex items-center justify-center text-gray-800 dark:text-gray-200 transition">
+          <i class="fa-solid fa-camera"></i>
+          <input type="file" accept="image/*" onchange="updateMyProfilePhoto(event)" class="hidden" />
+        </label>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" title="Dark/Light Mode"
+          class="w-10 h-10 rounded-full bg-gray-200/80 dark:bg-fbDarkInput hover:bg-gray-300 flex items-center justify-center text-gray-800 dark:text-gray-200 transition">
+          <i id="themeIcon" class="fa-solid fa-moon"></i>
+        </button>
+
+        <!-- Profile Pill & Logout -->
+        <div class="relative">
+          <button onclick="toggleProfileMenu()" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full hover:bg-gray-200/70 dark:hover:bg-fbDarkHover transition">
+            <img id="navAvatar" class="w-8 h-8 rounded-full object-cover border border-gray-300" />
+            <span id="navShortName" class="hidden lg:block text-sm font-semibold">Joy</span>
+            <i class="fa-solid fa-caret-down text-xs text-gray-500"></i>
+          </button>
+
+          <!-- Profile Dropdown -->
+          <div id="profileMenu" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-fbDarkCard rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 p-2 z-50 animate-pop">
+            <div class="flex items-center gap-3 p-2.5 rounded-lg border-b border-gray-200 dark:border-gray-700 mb-1">
+              <img id="dropdownAvatar" class="w-10 h-10 rounded-full object-cover" />
+              <div>
+                <div id="dropdownFullName" class="font-bold text-sm">Joy Sarkar Tusar</div>
+                <div class="text-xs text-green-500 font-medium">● Active Now</div>
+              </div>
+            </div>
+            <label class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-fbDarkHover cursor-pointer text-sm font-medium">
+              <i class="fa-solid fa-image text-brand w-5 text-center"></i>
+              <span>Update Profile Picture</span>
+              <input type="file" accept="image/*" onchange="updateMyProfilePhoto(event)" class="hidden" />
+            </label>
+            <button onclick="handleLogout()" class="w-full flex items-center gap-3 p-2.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 text-sm font-semibold transition">
+              <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+              <span>Log Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-COLUMN WORKSPACE -->
+    <div class="pt-14 flex justify-between min-h-screen">
+      <!-- LEFT SIDEBAR -->
+      <aside class="hidden lg:block w-[280px] xl:w-[320px] fixed left-0 top-14 bottom-0 overflow-y-auto p-3 select-none">
+        <ul class="space-y-1 font-medium text-[15px]">
+          <li>
+            <a href="#" class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-200/70 dark:hover:bg-fbDarkHover transition">
+              <img id="sidebarAvatar" class="w-9 h-9 rounded-full object-cover" />
+              <span id="sidebarFullName" class="font-semibold">Joy Sarkar Tusar</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="switchTab('friends')" class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-200/70 dark:hover:bg-fbDarkHover transition">
+              <div class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/40 text-brand flex items-center justify-center"><i class="fa-solid fa-user-group"></i></div>
+              <span>Friends</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="filterSavedPosts()" class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-200/70 dark:hover:bg-fbDarkHover transition">
+              <div class="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-bookmark"></i></div>
+              <span>Saved Posts</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="switchTab('watch')" class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-200/70 dark:hover:bg-fbDarkHover transition">
+              <div class="w-9 h-9 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-500 flex items-center justify-center"><i class="fa-solid fa-clapperboard"></i></div>
+              <span>Watch Videos</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="switchTab('marketplace')" class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-200/70 dark:hover:bg-fbDarkHover transition">
+              <div class="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-store"></i></div>
+              <span>Marketplace</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- CENTER FEED -->
+      <main class="flex-1 lg:ml-[280px] xl:ml-[320px] xl:mr-[320px] py-5 px-3 sm:px-6 flex justify-center">
+        <div class="w-full max-w-[620px] space-y-5">
+
+          <!-- VIEW: HOME -->
+          <div id="view-home" class="space-y-5">
+            <!-- Stories -->
+            <div id="storiesContainer" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              <div onclick="openStoryCreator()" class="flex-shrink-0 w-28 sm:w-32 h-48 rounded-xl bg-white dark:bg-fbDarkCard shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden cursor-pointer group flex flex-col">
+                <div class="h-3/4 overflow-hidden relative">
+                  <img id="createStoryImg" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                </div>
+                <div class="h-1/4 relative flex flex-col items-center justify-end pb-2 bg-white dark:bg-fbDarkCard">
+                  <div class="w-9 h-9 rounded-full bg-brand text-white border-4 border-white dark:border-fbDarkCard flex items-center justify-center -mt-7 shadow">
+                    <i class="fa-solid fa-plus text-sm"></i>
+                  </div>
+                  <span class="text-xs font-semibold mt-0.5">Create Story</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Post Creator Box -->
+            <div class="bg-white dark:bg-fbDarkCard rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+              <div class="flex items-center gap-3">
+                <img id="postBoxAvatar" class="w-10 h-10 rounded-full object-cover" />
+                <button id="postBoxPrompt" onclick="openPostModal()" class="flex-1 text-left px-4 py-2.5 rounded-full bg-fbBg dark:bg-fbDarkInput hover:bg-gray-200/80 dark:hover:bg-gray-600 text-gray-500 dark:text-gray-300 text-sm sm:text-base transition">
+                  What's on your mind, Joy?
+                </button>
+              </div>
+              <hr class="my-3 border-gray-200 dark:border-gray-700" />
+              <div class="grid grid-cols-3 gap-1 text-sm font-semibold text-gray-600 dark:text-gray-300">
+                <button onclick="showToast('Live Video studio starting...')" class="flex items-center justify-center gap-2 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-fbDarkHover transition">
+                  <i class="fa-solid fa-video text-red-500 text-lg"></i><span>Live video</span>
+                </button>
+                <button onclick="openPostModal(true)" class="flex items-center justify-center gap-2 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-fbDarkHover transition">
+                  <i class="fa-solid fa-images text-green-500 text-lg"></i><span>Photo/video</span>
+                </button>
+                <button onclick="openPostModal(false, 'feeling happy 🌟')" class="flex items-center justify-center gap-2 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-fbDarkHover transition">
+                  <i class="fa-regular fa-face-laugh-beam text-amber-500 text-lg"></i><span>Feeling</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="filterBanner" class="hidden bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 px-4 py-2.5 rounded-xl flex items-center justify-between text-sm">
+              <span class="font-medium text-brand">Showing saved posts</span>
+              <button onclick="resetFeedFilter()" class="text-xs font-bold uppercase text-gray-600 dark:text-gray-300 hover:underline">Show All</button>
+            </div>
+
+            <div id="feedContainer" class="space-y-4"></div>
+          </div>
+
+          <!-- VIEW: FRIENDS -->
+          <div id="view-friends" class="hidden bg-white dark:bg-fbDarkCard rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+            <h2 class="text-xl font-bold mb-3">Friend Requests</h2>
+            <div id="friendsPageList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- VIEW: WATCH -->
+          <div id="view-watch" class="hidden bg-white dark:bg-fbDarkCard rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+            <h2 class="text-xl font-bold mb-3">Watch Videos</h2>
+            <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
+              <div class="relative aspect-video bg-black flex items-center justify-center cursor-pointer" onclick="showToast('Playing video...')">
+                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80" class="w-full h-full object-cover opacity-80" />
+                <div class="w-16 h-16 rounded-full bg-brand text-white flex items-center justify-center text-2xl absolute">
+                  <i class="fa-solid fa-play ml-1"></i>
+                </div>
+              </div>
+              <div class="p-3">
+                <h3 class="font-bold">Modern Web Development Tutorial</h3>
+                <p class="text-xs text-gray-500 mt-1">Joy Sarkar Tusar • 18K views</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW: MARKETPLACE -->
+          <div id="view-marketplace" class="hidden bg-white dark:bg-fbDarkCard rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+            <h2 class="text-xl font-bold mb-3">Marketplace</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div onclick="showToast('Message sent to seller!')" class="cursor-pointer rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
+                <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&auto=format&fit=crop&q=80" class="w-full h-36 object-cover" />
+                <div class="p-2.5">
+                  <div class="font-bold text-brand">৳ 82,000</div>
+                  <div class="text-sm font-medium truncate">MacBook Air M2</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="hidden xl:block w-[320px] fixed right-0 top-14 bottom-0 overflow-y-auto p-3 select-none">
+        <div id="rightFriendRequestsBox" class="mb-4">
+          <div class="flex items-center justify-between px-2 mb-2">
+            <h4 class="text-sm font-bold text-gray-500 dark:text-gray-400">Friend Requests</h4>
+            <button onclick="switchTab('friends')" class="text-xs text-brand hover:underline font-medium">See all</button>
+          </div>
+          <div id="rightFriendRequests" class="space-y-2"></div>
+          <hr class="my-3 border-gray-300 dark:border-gray-700" />
+        </div>
+        <h4 class="px-2 mb-2 text-sm font-bold text-gray-500 dark:text-gray-400">Contacts</h4>
+        <ul id="contactsList" class="space-y-1"></ul>
+      </aside>
+    </div>
+  </div>
+
+  <!-- CREATE POST MODAL -->
+  <div id="postModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-fbDarkCard w-full max-w-lg rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden animate-pop">
+      <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+        <span class="w-8"></span>
+        <h3 class="font-bold text-lg">Create Post</h3>
+        <button onclick="closePostModal()" class="w-8 h-8 rounded-full bg-gray-200 dark:bg-fbDarkInput flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex items-center gap-3">
+          <img id="modalAvatar" class="w-10 h-10 rounded-full object-cover" />
+          <div>
+            <div class="font-semibold text-sm"><span id="modalFullName">Joy Sarkar Tusar</span> <span id="postFeelingBadge" class="font-normal text-gray-500"></span></div>
+            <span class="inline-flex items-center gap-1 text-xs bg-gray-200 dark:bg-fbDarkInput px-2 py-0.5 rounded font-medium">
+              <i class="fa-solid fa-earth-americas text-[10px]"></i> Public
+            </span>
+          </div>
+        </div>
+        <textarea id="postText" rows="4" placeholder="What's on your mind?" class="w-full bg-transparent resize-none focus:outline-none text-base"></textarea>
+        <div id="imageInputArea" class="hidden space-y-2 p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-fbDarkBg">
+          <div class="flex items-center justify-between text-xs font-semibold text-gray-500">
+            <span>Upload Photo or Paste URL</span>
+            <button onclick="toggleImageInput(false)" class="text-red-500 hover:underline">Remove</button>
+          </div>
+          <input id="postImageUrl" type="text" placeholder="Paste image URL (https://...)" class="w-full px-3 py-1.5 text-sm rounded-lg bg-white dark:bg-fbDarkCard border border-gray-300 dark:border-gray-600 focus:outline-none" />
+          <input type="file" accept="image/*" onchange="handleFileUpload(event)" class="text-xs text-gray-500 file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-brand/10 file:text-brand" />
+          <img id="imagePreview" class="hidden w-full max-h-48 object-cover rounded-lg mt-2" />
+        </div>
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700">
+          <span class="text-xs font-semibold">Add to your post</span>
+          <div class="flex gap-2">
+            <button onclick="toggleImageInput(true)" class="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-fbDarkHover text-green-500 flex items-center justify-center"><i class="fa-solid fa-images"></i></button>
+            <button onclick="cycleFeeling()" class="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-fbDarkHover text-amber-500 flex items-center justify-center"><i class="fa-regular fa-face-laugh"></i></button>
+          </div>
+        </div>
+        <button onclick="submitPost()" class="w-full py-2.5 rounded-lg bg-brand hover:bg-brandHover text-white font-semibold transition">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING CHAT -->
+  <div id="chatBox" class="hidden fixed bottom-0 right-4 sm:right-8 w-80 bg-white dark:bg-fbDarkCard rounded-t-xl shadow-2xl border border-gray-200 dark:border-gray-700 z-40 flex flex-col overflow-hidden animate-pop">
+    <div class="bg-brand text-white px-3 py-2.5 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <img id="chatAvatar" src="" class="w-8 h-8 rounded-full object-cover" />
+        <div>
+          <div id="chatUserName" class="text-sm font-bold leading-tight"></div>
+          <div class="text-[10px] text-blue-100">Active now</div>
+        </div>
+      </div>
+      <button onclick="closeChat()" class="hover:bg-white/20 w-7 h-7 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark text-sm"></i></button>
+    </div>
+    <div id="chatMessages" class="h-64 p-3 overflow-y-auto space-y-2 bg-gray-50 dark:bg-fbDarkBg text-sm"></div>
+    <form onsubmit="sendChatMessage(event)" class="p-2 border-t border-gray-200 dark:border-gray-700 flex items-center gap-2">
+      <input id="chatInput" type="text" placeholder="Aa" class="flex-1 px-3 py-1.5 rounded-full bg-fbBg dark:bg-fbDarkInput text-sm focus:outline-none" />
+      <button type="submit" class="text-brand px-2"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium z-50 animate-pop"></div>
+
+  <script>
+    // Reliable Default Avatar (works everywhere without broken local links)
+    const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80';
+
+    let currentUser = JSON.parse(localStorage.getItem('bb_user')) || {
+      fullName: 'Joy Sarkar Tusar',
+      shortName: 'Joy',
+      email: 'joy@bondhubook.com',
+      avatar: DEFAULT_AVATAR
+    };
+
+    let signupUploadedPhoto = '';
+    let uploadedPostImg = '';
+    let selectedFeeling = '';
+    let activeFilter = 'all';
+    let currentSearch = '';
+    let activeChatUser = null;
+    let chatHistories = {};
+
+    let stories = [
+      { id: 1, name: currentUser.fullName, avatar: currentUser.avatar, image: currentUser.avatar, caption: 'Enjoying the day! ☕✨' },
+      { id: 2, name: 'Tanvir Ahmed', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80', image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80', caption: 'Late night coding! 💻' }
+    ];
+
+    let posts = [
+      {
+        id: 101,
+        author: currentUser.fullName,
+        avatar: currentUser.avatar,
+        time: 'Just now',
+        feeling: 'feeling excited 🚀',
+        text: 'Welcome to BondhuBook! Built a full social media platform with Login, Registration, Stories, and Live Chat. 🙏💻',
+        image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=900&auto=format&fit=crop&q=80',
+        likes: 95,
+        userReaction: '❤️',
+        saved: false,
+        comments: [
+          { user: 'Tanvir Ahmed', text: 'Osadharon hoyeche Joy bhai! 🔥' }
+        ]
+      }
+    ];
+
+    let friendRequests = [
+      { id: 1, name: 'Farhana Akter', mutual: 14, avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80' },
+      { id: 2, name: 'Rafiul Karim', mutual: 8, avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80' }
+    ];
+
+    let contacts = [
+      { name: 'Tanvir Ahmed', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80' },
+      { name: 'Nusrat Jahan', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80' }
+    ];
+
+    // --- SYNC USER DATA ACROSS UI ---
+    function syncUserUI() {
+      const avatarIds = ['navAvatar', 'dropdownAvatar', 'sidebarAvatar', 'createStoryImg', 'postBoxAvatar', 'modalAvatar'];
+      avatarIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.src = currentUser.avatar;
+          el.onerror = () => { el.src = DEFAULT_AVATAR; };
+        }
+      });
+
+      document.getElementById('navShortName').textContent = currentUser.shortName;
+      document.getElementById('dropdownFullName').textContent = currentUser.fullName;
+      document.getElementById('sidebarFullName').textContent = currentUser.fullName;
+      document.getElementById('modalFullName').textContent = currentUser.fullName;
+      document.getElementById('postBoxPrompt').textContent = `What's on your mind, ${currentUser.shortName}?`;
+
+      // Update user's own story & posts
+      stories[0].name = currentUser.fullName;
+      stories[0].avatar = currentUser.avatar;
+      stories[0].image = currentUser.avatar;
+      posts.forEach(p => {
+        if (p.id === 101) {
+          p.author = currentUser.fullName;
+          p.avatar = currentUser.avatar;
+        }
+      });
+    }
+
+    // --- AUTH LOGIC ---
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) return;
+      localStorage.setItem('bb_logged_in', 'true');
+      enterApp();
+      showToast(`Welcome back, ${currentUser.fullName}!`);
+    }
+
+    function openSignupModal() {
+      document.getElementById('signupModal').classList.remove('hidden');
+    }
+
+    function closeSignupModal() {
+      document.getElementById('signupModal').classList.add('hidden');
+    }
+
+    function previewSignupPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        signupUploadedPhoto = reader.result;
+        document.getElementById('signupAvatarPreview').src = signupUploadedPhoto;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const first = document.getElementById('regFirstName').value.trim();
+      const last = document.getElementById('regLastName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+
+      currentUser = {
+        fullName: `${first} ${last}`,
+        shortName: first.split(' ')[0],
+        email,
+        avatar: signupUploadedPhoto || DEFAULT_AVATAR
+      };
+
+      localStorage.setItem('bb_user', JSON.stringify(currentUser));
+      localStorage.setItem('bb_logged_in', 'true');
+      closeSignupModal();
+      enterApp();
+      showToast(`Account created! Welcome ${currentUser.fullName} 🎉`);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('bb_logged_in');
+      document.getElementById('profileMenu').classList.add('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      showToast('Logged out successfully');
+    }
+
+    function enterApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      syncUserUI();
+      renderStories();
+      renderFeed();
+      renderFriendRequests();
+      renderContacts();
+    }
+
+    function updateMyProfilePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentUser.avatar = reader.result;
+        localStorage.setItem('bb_user', JSON.stringify(currentUser));
+        syncUserUI();
+        renderStories();
+        renderFeed();
+        document.getElementById('profileMenu').classList.add('hidden');
+        showToast('Profile picture updated everywhere!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function togglePasswordVisibility(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function toggleProfileMenu() {
+      document.getElementById('profileMenu').classList.toggle('hidden');
+    }
+
+    // --- RENDER FUNCTIONS ---
+    function renderStories() {
+      const container = document.getElementById('storiesContainer');
+      const createCard = container.firstElementChild;
+      container.innerHTML = '';
+      container.appendChild(createCard);
+
+      stories.forEach(story => {
+        const card = document.createElement('div');
+        card.className = 'flex-shrink-0 w-28 sm:w-32 h-48 rounded-xl overflow-hidden relative cursor-pointer group shadow-sm border border-gray-200 dark:border-gray-700';
+        card.innerHTML = `
+          <img src="${story.image}" onerror="this.src='${DEFAULT_AVATAR}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70"></div>
+          <img src="${story.avatar}" onerror="this.src='${DEFAULT_AVATAR}'" class="w-9 h-9 rounded-full object-cover border-[3px] border-brand absolute top-3 left-3 shadow" />
+          <span class="absolute bottom-2.5 left-2.5 right-2.5 text-white text-xs font-semibold leading-tight drop-shadow">${story.name}</span>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feedContainer');
+      container.innerHTML = '';
+
+      let filtered = posts.filter(p => {
+        const matchesSearch = p.text.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                              p.author.toLowerCase().includes(currentSearch.toLowerCase());
+        const matchesSaved = activeFilter === 'saved' ? p.saved : true;
+        return matchesSearch && matchesSaved;
+      });
+
+      filtered.forEach(post => {
+        const reactionLabel = post.userReaction ? `${post.userReaction} Liked` : `<i class="fa-regular fa-thumbs-up"></i> Like`;
+        const reactionColor = post.userReaction ? 'text-brand font-bold' : 'text-gray-600 dark:text-gray-300';
+
+        const card = document.createElement('article');
+        card.className = 'bg-white dark:bg-fbDarkCard rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden animate-pop';
+        card.innerHTML = `
+          <div class="p-4 pb-2 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <img src="${post.avatar}" onerror="this.src='${DEFAULT_AVATAR}'" class="w-10 h-10 rounded-full object-cover" />
+              <div>
+                <div class="text-sm font-bold leading-snug">
+                  ${post.author}
+                  ${post.feeling ? `<span class="font-normal text-gray-500 dark:text-gray-400">is ${post.feeling}</span>` : ''}
+                </div>
+                <div class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                  <span>${post.time}</span> • <i class="fa-solid fa-earth-americas text-[10px]"></i>
+                </div>
+              </div>
+            </div>
+            <button onclick="toggleSavePost(${post.id})" class="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-fbDarkHover flex items-center justify-center text-gray-500">
+              <i class="${post.saved ? 'fa-solid text-brand' : 'fa-regular'} fa-bookmark"></i>
+            </button>
+          </div>
+
+          <div class="px-4 pb-3 text-[15px] leading-relaxed whitespace-pre-line">${post.text}</div>
+
+          ${post.image ? `<div class="bg-black/5 dark:bg-black/30"><img src="${post.image}" onerror="this.style.display='none'" class="w-full max-h-[460px] object-cover" /></div>` : ''}
+
+          <div class="px-4 py-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand text-white text-[10px]"><i class="fa-solid fa-thumbs-up"></i></span>
+              <span>${post.likes}</span>
+            </div>
+            <div>${post.comments.length} Comments</div>
+          </div>
+
+          <div class="px-2 py-1 grid grid-cols-3 gap-1 text-sm font-semibold relative">
+            <div class="relative group">
+              <button onclick="toggleReaction(${post.id}, '👍')" class="w-full py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-fbDarkHover flex items-center justify-center gap-2 transition ${reactionColor}">
+                ${reactionLabel}
+              </button>
+              <div class="hidden group-hover:flex absolute bottom-full left-2 mb-1 bg-white dark:bg-fbDarkCard shadow-xl border border-gray-200 dark:border-gray-700 rounded-full px-2 py-1 gap-1.5 z-20">
+                <button onclick="toggleReaction(${post.id}, '👍')" class="hover:scale-125 transition text-lg">👍</button>
+                <button onclick="toggleReaction(${post.id}, '❤️')" class="hover:scale-125 transition text-lg">❤️</button>
+                <button onclick="toggleReaction(${post.id}, '😂')" class="hover:scale-125 transition text-lg">😂</button>
+              </div>
+            </div>
+            <button onclick="focusComment(${post.id})" class="py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-fbDarkHover text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 transition">
+              <i class="fa-regular fa-comment"></i> Comment
+            </button>
+            <button onclick="showToast('Link copied!')" class="py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-fbDarkHover text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-share"></i> Share
+            </button>
+          </div>
+
+          <div class="px-4 py-3 bg-gray-50/60 dark:bg-fbDarkBg/40 border-t border-gray-200 dark:border-gray-700 space-y-2.5">
+            <div class="space-y-2">
+              ${post.comments.map(c => `
+                <div class="flex items-start gap-2">
+                  <div class="w-7 h-7 rounded-full bg-brand/20 text-brand font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">${c.user[0]}</div>
+                  <div class="bg-fbBg dark:bg-fbDarkInput px-3 py-1.5 rounded-2xl text-xs">
+                    <div class="font-bold">${c.user}</div>
+                    <div class="text-gray-800 dark:text-gray-200 mt-0.5">${c.text}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <form onsubmit="addComment(event, ${post.id})" class="flex items-center gap-2">
+              <img src="${currentUser.avatar}" onerror="this.src='${DEFAULT_AVATAR}'" class="w-7 h-7 rounded-full object-cover" />
+              <input id="comment-input-${post.id}" type="text" placeholder="Write a comment..."
+                class="flex-1 px-3.5 py-1.5 rounded-full bg-fbBg dark:bg-fbDarkInput text-xs focus:outline-none focus:ring-1 focus:ring-brand" />
+            </form>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderFriendRequests() {
+      const rightBox = document.getElementById('rightFriendRequests');
+      const rightWrapper = document.getElementById('rightFriendRequestsBox');
+      const pageList = document.getElementById('friendsPageList');
+      const badge = document.getElementById('friendBadge');
+
+      badge.textContent = friendRequests.length;
+      badge.classList.toggle('hidden', friendRequests.length === 0);
+      rightWrapper.classList.toggle('hidden', friendRequests.length === 0);
+
+      rightBox.innerHTML = friendRequests.map(req => `
+        <div class="p-2 rounded-xl hover:bg-gray-200/60 dark:hover:bg-fbDarkHover flex items-center gap-3 transition">
+          <img src="${req.avatar}" class="w-12 h-12 rounded-full object-cover" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold truncate">${req.name}</div>
+            <div class="text-xs text-gray-500 mb-1.5">${req.mutual} mutual friends</div>
+            <div class="flex gap-1.5">
+              <button onclick="handleFriendAction(${req.id}, true)" class="flex-1 py-1 bg-brand text-white text-xs font-semibold rounded-lg">Confirm</button>
+              <button onclick="handleFriendAction(${req.id}, false)" class="flex-1 py-1 bg-gray-200 dark:bg-fbDarkInput text-xs font-semibold rounded-lg">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      pageList.innerHTML = friendRequests.length ? friendRequests.map(req => `
+        <div class="p-3 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center gap-3">
+          <img src="${req.avatar}" class="w-16 h-16 rounded-xl object-cover" />
+          <div class="flex-1">
+            <div class="font-bold">${req.name}</div>
+            <div class="text-xs text-gray-500 mb-2">${req.mutual} mutual friends</div>
+            <div class="flex gap-2">
+              <button onclick="handleFriendAction(${req.id}, true)" class="px-3 py-1.5 bg-brand text-white text-xs font-semibold rounded-lg">Confirm</button>
+              <button onclick="handleFriendAction(${req.id}, false)" class="px-3 py-1.5 bg-gray-200 dark:bg-fbDarkInput text-xs font-semibold rounded-lg">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('') : `<p class="text-sm text-gray-500">No pending friend requests.</p>`;
+    }
+
+    function renderContacts() {
+      document.getElementById('contactsList').innerHTML = contacts.map(c => `
+        <li>
+          <button onclick="openChat('${c.name}', '${c.avatar}')" class="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200/70 dark:hover:bg-fbDarkHover transition text-left">
+            <div class="relative">
+              <img src="${c.avatar}" class="w-9 h-9 rounded-full object-cover" />
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-green-500 border-2 border-white dark:border-fbDarkBg"></span>
+            </div>
+            <span class="text-sm font-medium">${c.name}</span>
+          </button>
+        </li>
+      `).join('');
+    }
+
+    function toggleReaction(postId, emoji) {
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      if (post.userReaction === emoji) { post.userReaction = null; post.likes--; }
+      else { if (!post.userReaction) post.likes++; post.userReaction = emoji; }
+      renderFeed();
+    }
+
+    function addComment(e, postId) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${postId}`);
+      if (!input.value.trim()) return;
+      posts.find(p => p.id === postId).comments.push({ user: currentUser.fullName, text: input.value.trim() });
+      renderFeed();
+    }
+
+    function focusComment(postId) { document.getElementById(`comment-input-${postId}`)?.focus(); }
+
+    function toggleSavePost(postId) {
+      const post = posts.find(p => p.id === postId);
+      post.saved = !post.saved;
+      showToast(post.saved ? 'Post saved!' : 'Removed from saved');
+      renderFeed();
+    }
+
+    function handleFriendAction(id, accepted) {
+      const req = friendRequests.find(r => r.id === id);
+      friendRequests = friendRequests.filter(r => r.id !== id);
+      if (accepted && req) {
+        contacts.unshift({ name: req.name, avatar: req.avatar });
+        renderContacts();
+        showToast(`You and ${req.name} are now friends!`);
+      }
+      renderFriendRequests();
+    }
+
+    function openPostModal(withPhoto = false, feeling = '') {
+      document.getElementById('postModal').classList.remove('hidden');
+      toggleImageInput(withPhoto);
+      selectedFeeling = feeling;
+      document.getElementById('postFeelingBadge').textContent = feeling ? `— ${feeling}` : '';
+    }
+
+    function closePostModal() {
+      document.getElementById('postModal').classList.add('hidden');
+      document.getElementById('postText').value = '';
+      document.getElementById('postImageUrl').value = '';
+      document.getElementById('imagePreview').classList.add('hidden');
+      uploadedPostImg = '';
+    }
+
+    function toggleImageInput(show) { document.getElementById('imageInputArea').classList.toggle('hidden', !show); }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedPostImg = reader.result;
+        const preview = document.getElementById('imagePreview');
+        preview.src = uploadedPostImg;
+        preview.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function cycleFeeling() {
+      const feelings = ['feeling happy 😊', 'feeling excited 🚀', 'coding hard 💻', 'feeling blessed 🙏', ''];
+      selectedFeeling = feelings[(feelings.indexOf(selectedFeeling) + 1) % feelings.length];
+      document.getElementById('postFeelingBadge').textContent = selectedFeeling ? `— ${selectedFeeling}` : '';
+    }
+
+    function submitPost() {
+      const text = document.getElementById('postText').value.trim();
+      const finalImg = uploadedPostImg || document.getElementById('postImageUrl').value.trim();
+      if (!text && !finalImg) return showToast('Write something or add a photo!');
+
+      posts.unshift({
+        id: Date.now(),
+        author: currentUser.fullName,
+        avatar: currentUser.avatar,
+        time: 'Just now',
+        feeling: selectedFeeling,
+        text,
+        image: finalImg,
+        likes: 1,
+        userReaction: '👍',
+        saved: false,
+        comments: []
+      });
+      closePostModal();
+      resetFeedFilter();
+      showToast('Post published!');
+    }
+
+    function openStoryCreator() {
+      const caption = prompt('Write a caption for your story:');
+      if (!caption) return;
+      stories.unshift({ id: Date.now(), name: currentUser.fullName, avatar: currentUser.avatar, image: currentUser.avatar, caption });
+      renderStories();
+      showToast('Added to story!');
+    }
+
+    function openChat(name, avatar) {
+      activeChatUser = name;
+      if (!chatHistories[name]) chatHistories[name] = [{ from: 'them', text: `Hey ${currentUser.shortName}! Kemon acho? 👋` }];
+      document.getElementById('chatUserName').textContent = name;
+      document.getElementById('chatAvatar').src = avatar;
+      document.getElementById('chatBox').classList.remove('hidden');
+      renderChatMessages();
+    }
+
+    function closeChat() { document.getElementById('chatBox').classList.add('hidden'); }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = (chatHistories[activeChatUser] || []).map(m => `
+        <div class="flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}">
+          <div class="px-3 py-1.5 rounded-2xl max-w-[75%] ${m.from === 'me' ? 'bg-brand text-white' : 'bg-gray-200 dark:bg-fbDarkInput'}">${m.text}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      if (!input.value.trim()) return;
+      const user = activeChatUser;
+      chatHistories[user].push({ from: 'me', text: input.value.trim() });
+      input.value = '';
+      renderChatMessages();
+      setTimeout(() => {
+        chatHistories[user].push({ from: 'them', text: 'Darun! 😊' });
+        if (activeChatUser === user) renderChatMessages();
+      }, 900);
+    }
+
+    function switchTab(tab) {
+      ['home', 'friends', 'watch', 'marketplace'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+        const btn = document.getElementById(`nav-${v}`);
+        if (btn) {
+          btn.classList.toggle('border-brand', v === tab);
+          btn.classList.toggle('text-brand', v === tab);
+          btn.classList.toggle('border-transparent', v !== tab);
+          btn.classList.toggle('text-gray-500', v !== tab);
+        }
+      });
+    }
+
+    function handleSearch(val) { currentSearch = val; switchTab('home'); renderFeed(); }
+    function filterSavedPosts() { activeFilter = 'saved'; switchTab('home'); document.getElementById('filterBanner').classList.remove('hidden'); renderFeed(); }
+    function resetFeedFilter() { activeFilter = 'all'; document.getElementById('filterBanner').classList.add('hidden'); renderFeed(); }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    // Auto-check session on load
+    if (localStorage.getItem('bb_logged_in') === 'true') {
+      enterApp();
+    }
+  </script>
+</body>
+</html>
